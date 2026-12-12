@@ -1,0 +1,42 @@
+# Rules: (premises_list, conclusion)
+rules = [
+    (["American(x)", "Weapon(y)", "Sells(x, y, z)", "Hostile(z)"], "Criminal(x)"),
+    (["Missile(x)"], "Weapon(x)"),
+    (["Enemy(x, America)"], "Hostile(x)")
+]
+
+facts = {
+    "American(West)",
+    "Missile(M1)",
+    "Sells(West, M1, Nono)",
+    "Enemy(Nono, America)"
+}
+
+def substitute(expr, theta):
+    for var, val in theta.items():
+        expr = expr.replace(f"({var}", f"({val}").replace(f" {var})", f" {val})")
+    return expr
+
+def forward_chaining(facts, rules, query):
+    inferred = set(facts)
+    added = True
+    while added:
+        added = False
+        # Grounding variables from known constants
+        constants = {"West", "M1", "Nono", "America"}
+        for x in constants:
+            for y in constants:
+                for z in constants:
+                    theta = {'x': x, 'y': y, 'z': z}
+                    for premises, conclusion in rules:
+                        grounded_premises = [substitute(p, theta) for p in premises]
+                        if all(p in inferred for p in grounded_premises):
+                            grounded_conc = substitute(conclusion, theta)
+                            if grounded_conc not in inferred:
+                                inferred.add(grounded_conc)
+                                added = True
+                                if grounded_conc == query:
+                                    return True
+    return query in inferred
+
+print("Query 'Criminal(West)' proved:", forward_chaining(facts, rules, "Criminal(West)"))
