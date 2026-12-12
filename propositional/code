@@ -1,0 +1,16 @@
+import itertools
+
+def entails(kb_func, query_func, symbols):
+    for values in itertools.product([False, True], repeat=len(symbols)):
+        model = dict(zip(symbols, values))
+        if kb_func(model):
+            if not query_func(model):
+                return False
+    return True
+
+# Example: KB = (P -> Q) AND P, Query = Q
+symbols = ['P', 'Q']
+kb = lambda m: ((not m['P']) or m['Q']) and m['P']
+query = lambda m: m['Q']
+
+print("Does KB entail Query?", entails(kb, query, symbols))
