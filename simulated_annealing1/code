@@ -1,0 +1,35 @@
+import random
+import math
+
+def cost(state):
+    attacks = 0
+    for i in range(len(state)):
+        for j in range(i + 1, len(state)):
+            if state[i] == state[j] or abs(state[i] - state[j]) == abs(i - j):
+                attacks += 1
+    return attacks
+
+def simulated_annealing_8_queens():
+    n = 8
+    current = [random.randint(0, n - 1) for _ in range(n)]
+    temp = 100.0
+    cooling_rate = 0.99
+
+    while temp > 0.001:
+        current_cost = cost(current)
+        if current_cost == 0:
+            return current
+        
+        neighbor = list(current)
+        col = random.randint(0, n - 1)
+        neighbor[col] = random.randint(0, n - 1)
+        
+        delta = cost(neighbor) - current_cost
+        if delta < 0 or random.uniform(0, 1) < math.exp(-delta / temp):
+            current = neighbor
+        temp *= cooling_rate
+
+    return current
+
+solution = simulated_annealing_8_queens()
+print("8-Queens Board State:", solution, "| Conflicts:", cost(solution))
