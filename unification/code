@@ -1,0 +1,40 @@
+def is_variable(x):
+    return isinstance(x, str) and x.islower() and x.isalpha()
+
+def occur_check(var, x, subst):
+    if var == x:
+        return True
+    elif isinstance(x, str) and x in subst:
+        return occur_check(var, subst[x], subst)
+    elif isinstance(x, list):
+        return any(occur_check(var, item, subst) for item in x)
+    return False
+
+def unify_var(var, x, subst):
+    if var in subst:
+        return unify(subst[var], x, subst)
+    elif isinstance(x, str) and x in subst:
+        return unify(var, subst[x], subst)
+    elif occur_check(var, x, subst):
+        return None
+    else:
+        subst[var] = x
+        return subst
+
+def unify(x, y, subst=None):
+    if subst is None: subst = {}
+    if subst is None: return None
+    if x == y: return subst
+    if is_variable(x): return unify_var(x, y, subst)
+    if is_variable(y): return unify_var(y, x, subst)
+    if isinstance(x, list) and isinstance(y, list) and len(x) == len(y):
+        for a, b in zip(x, y):
+            subst = unify(a, b, subst)
+            if subst is None: return None
+        return subst
+    return None
+
+# Example: Unify Knows(John, x) and Knows(y, Elizabeth)
+expr1 = ['Knows', 'John', 'x']
+expr2 = ['Knows', 'y', 'Elizabeth']
+print("Unification Substitution:", unify(expr1, expr2))
