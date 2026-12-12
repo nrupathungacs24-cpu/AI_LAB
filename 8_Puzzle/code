@@ -1,0 +1,34 @@
+def get_neighbors(state):
+    neighbors = []
+    idx = state.index(0)
+    r, c = divmod(idx, 3)
+    moves = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+    for dr, dc in moves:
+        nr, nc = r + dr, c + dc
+        if 0 <= nr < 3 and 0 <= nc < 3:
+            n_idx = nr * 3 + nc
+            lst = list(state)
+            lst[idx], lst[n_idx] = lst[n_idx], lst[idx]
+            neighbors.append(tuple(lst))
+    return neighbors
+
+def dfs_8_puzzle(start, goal, max_depth=25):
+    stack = [(start, [start])]
+    visited = set()
+    while stack:
+        state, path = stack.pop()
+        if state == goal:
+            return path
+        if len(path) <= max_depth and state not in visited:
+            visited.add(state)
+            for neighbor in get_neighbors(state):
+                if neighbor not in visited:
+                    stack.append((neighbor, path + [neighbor]))
+    return None
+
+start_state = (1, 2, 3, 4, 0, 6, 7, 5, 8)
+goal_state = (1, 2, 3, 4, 5, 6, 7, 8, 0)
+solution = dfs_8_puzzle(start_state, goal_state)
+print(f"DFS Solution found in {len(solution)-1} moves:" if solution else "No solution")
+for step in (solution or []):
+    print(step)
