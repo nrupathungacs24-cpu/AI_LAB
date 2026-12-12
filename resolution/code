@@ -1,0 +1,39 @@
+def resolve(c1, c2):
+    resolvents = []
+    for l1 in c1:
+        for l2 in c2:
+            if l1 == f"~{l2}" or l2 == f"~{l1}":
+                new_clause = (c1 - {l1}) | (c2 - {l2})
+                resolvents.append(frozenset(new_clause))
+    return resolvents
+
+def fol_resolution(kb_clauses, query):
+    # Add negated query to KB
+    negated_query = frozenset([query[1:] if query.startswith("~") else f"~{query}"])
+    clauses = set(frozenset(c) for c in kb_clauses) | {negated_query}
+    new = set()
+
+    while True:
+        clause_list = list(clauses)
+        for i in range(len(clause_list)):
+            for j in range(i + 1, len(clause_list)):
+                resolvents = resolve(clause_list[i], clause_list[j])
+                if frozenset() in resolvents:
+                    return True  # Empty clause derived -> Query proved
+                new.update(resolvents)
+        if new.issubset(clauses):
+            return False
+        clauses.update(new)
+
+# Grounded FOL KB in CNF:
+# 1. ~American(West) v ~Weapon(M1) v ~Sells(West,M1,Nono) v ~Hostile(Nono) v Criminal(West)
+# 2. Facts: American(West), Weapon(M1), Sells(West,M1,Nono), Hostile(Nono)
+kb = [
+    {"~American(West)", "~Weapon(M1)", "~Sells(West,M1,Nono)", "~Hostile(Nono)", "Criminal(West)"},
+    {"American(West)"},
+    {"Weapon(M1)"},
+    {"Sells(West,M1,Nono)"},
+    {"Hostile(Nono)"}
+]
+
+print("Query 'Criminal(West)' proved by Resolution:", fol_resolution(kb, "Criminal(West)"))
