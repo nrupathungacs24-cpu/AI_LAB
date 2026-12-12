@@ -1,0 +1,28 @@
+def dls(node, goal, depth, graph, path):
+    if node == goal:
+        return path
+    if depth <= 0:
+        return None
+    for neighbor in graph.get(node, []):
+        if neighbor not in path:
+            result = dls(neighbor, goal, depth - 1, graph, path + [neighbor])
+            if result:
+                return result
+    return None
+
+def ids(start, goal, max_depth, graph):
+    for depth in range(max_depth + 1):
+        print(f"Searching at depth limit: {depth}")
+        result = dls(start, goal, depth, graph, [start])
+        if result:
+            return result
+    return None
+
+graph = {
+    'A': ['B', 'C'],
+    'B': ['D', 'E'],
+    'C': ['F', 'G'],
+    'D': [], 'E': ['H'], 'F': [], 'G': [], 'H': []
+}
+
+print("IDS Path:", ids('A', 'H', 4, graph))
