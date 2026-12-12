@@ -1,0 +1,38 @@
+import random
+
+def attacking_pairs(state):
+    attacks = 0
+    n = len(state)
+    for i in range(n):
+        for j in range(i + 1, n):
+            if state[i] == state[j] or abs(state[i] - state[j]) == abs(i - j):
+                attacks += 1
+    return attacks
+
+def hill_climbing_n_queens(n=4):
+    current = [random.randint(0, n - 1) for _ in range(n)]
+    while True:
+        current_h = attacking_pairs(current)
+        if current_h == 0:
+            return current, current_h
+        
+        neighbors = []
+        for col in range(n):
+            for row in range(n):
+                if current[col] != row:
+                    neighbor = list(current)
+                    neighbor[col] = row
+                    neighbors.append(neighbor)
+        
+        best_neighbor = min(neighbors, key=attacking_pairs)
+        if attacking_pairs(best_neighbor) >= current_h:
+            return current, current_h  # Stuck in local optimum
+        current = best_neighbor
+
+# Restart until global solution is found
+n = 4
+while True:
+    sol, h = hill_climbing_n_queens(n)
+    if h == 0:
+        print(f"{n}-Queens Solution (Row positions per column):", sol)
+        break
